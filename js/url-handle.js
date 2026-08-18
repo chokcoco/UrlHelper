@@ -87,6 +87,15 @@ $(function() {
             }
         );
 
+        // 打开插件时，插件会请求当前页签最新的 URL 参数，这里实时返回
+        chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
+            if (request && request.type === 2) {
+                sendResponse({
+                    msg: JSON.stringify(parseURL(window.location.href).params)
+                });
+            }
+        });
+
         // 接收消息
         chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
             console.log(sender.tab ? "来自内容脚本：" + sender.tab.url : "来自扩展程序");

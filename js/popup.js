@@ -184,7 +184,29 @@ $(function() {
         }
         return {
             init: function() {
+                /**
+                 * 打开插件时，向当前激活页签的内容脚本请求最新参数，
+                 * 避免切换页签后仍显示缓存的旧参数
+                 */
+                function getActiveTabParams() {
+                    chrome.tabs.query({ active: true, currentWindow: true }, function(tabs) {
+                        var tab = tabs[0];
+
+                        if (!tab || !tab.id) {
+                            return;
+                        }
+
+                        chrome.tabs.sendMessage(tab.id, { result: 0, type: 2 }, function(response) {
+                            if (response && response.msg) {
+                                key = response.msg;
+                                createTpl(key);
+                            }
+                        });
+                    });
+                }
+
                 createTpl(key);
+                getActiveTabParams();
                 evnetBind();
                 copy();
             }
